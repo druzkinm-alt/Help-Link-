@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light" data-accent="violet" data-font="medium">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HelpLink — Допомога поруч</title>
+  <meta name="description" content="HelpLink — платформа локальної взаємодопомоги: оголошення про допомогу на мапі вашого міста.">
+  <meta name="theme-color" content="#5b4bdb">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HelpLink">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <!-- Leaflet (карта OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Перейти до вмісту</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#feed" aria-label="HelpLink">
+        <img src="icons/icon-192.png" alt="" width="36" height="36">
+        <span class="brand-text">
+          <strong>HelpLink</strong>
+          <small data-i18n="tagline">Допомога поруч</small>
+        </span>
+      </a>
+      <nav class="nav nav-top" id="navTop" aria-label="Головне меню"></nav>
+      <div class="top-actions">
+        <button class="pill" id="installTop" hidden></button>
+        <button class="pill" id="voiceToggle" aria-pressed="false"></button>
+        <button class="pill role-pill" id="roleBadge"></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="container" tabindex="-1">
+
+    <!-- СТРІЧКА -->
+    <section id="view-feed" class="view" aria-live="polite">
+      <div id="feedTop"></div>
+      <div id="feedList"></div>
+    </section>
+
+    <!-- МАПА -->
+    <section id="view-map" class="view" hidden>
+      <div class="section-head">
+        <h1 data-i18n="mapTitle">Мапа допомоги</h1>
+        <p class="muted" data-i18n="mapSub"></p>
+      </div>
+      <div id="mapFilters"></div>
+      <div class="map-wrap">
+        <div id="mainMap" class="map" role="application" aria-label="Map"></div>
+        <details class="map-legend" id="mapLegend" open></details>
+        <div class="map-count" id="mapCount"></div>
+        <div class="map-error" id="mapError" hidden></div>
+      </div>
+      <p class="hint" data-i18n="mapHint"></p>
+      <div id="mapList"></div>
+    </section>
+
+    <!-- СТВОРИТИ -->
+    <section id="view-create" class="view" hidden>
+      <div class="section-head">
+        <h1 data-i18n="createTitle">Нове оголошення</h1>
+        <p class="muted" data-i18n="createSub"></p>
+        <p class="posting-as" id="postingAs"></p>
+      </div>
+      <form id="createForm" class="create-grid" novalidate autocomplete="off">
+        <div class="card form-card">
+          <h2 data-i18n="stepAbout">1. Про проблему</h2>
+          <label class="field">
+            <span data-i18n="fTitle"></span>
+            <input name="title" maxlength="80" data-i18n-ph="phTitle">
+          </label>
+          <label class="field">
+            <span data-i18n="fCategory"></span>
+            <select name="cat" id="fCat"></select>
+          </label>
+          <label class="field">
+            <span data-i18n="fDesc"></span>
+            <textarea name="desc" rows="3" maxlength="500" data-i18n-ph="phDesc"></textarea>
+          </label>
+          <label class="field">
+            <span data-i18n="fTask"></span>
+            <textarea name="task" rows="3" maxlength="500" data-i18n-ph="phTask"></textarea>
+          </label>
+
+          <h2 data-i18n="stepPhoto">2. Фото</h2>
+          <p class="hint" data-i18n="photoHint"></p>
+          <div class="photo-inputs">
+            <label class="btn btn-soft file-btn">
+              📷 <span data-i18n="photoFile"></span>
+              <input type="file" id="fPhotoFile" accept="image/*" hidden>
+            </label>
+            <div class="url-row">
+              <input type="url" id="fPhotoUrl" placeholder="https://..." data-i18n-title="photoUrl">
+              <button type="button" class="btn btn-soft" id="fPhotoUrlBtn" data-i18n="apply"></button>
+            </div>
+          </div>
+          <div class="photo-preview" id="photoPreview" hidden>
+            <img id="photoPreviewImg" alt="">
+            <button type="button" class="btn btn-sm btn-danger" id="photoRemove" data-i18n="removePhoto"></button>
+          </div>
+        </div>
+
+        <div class="card form-card">
+          <h2 data-i18n="stepPlace">3. Адреса й точка на мапі</h2>
+          <p class="hint" data-i18n="pickHint"></p>
+          <div id="pickMap" class="map map-sm" role="application" aria-label="Pick map"></div>
+          <div class="pick-tools">
+            <button type="button" class="btn btn-sm btn-soft" id="btnGeocode">🔎 <span data-i18n="findByAddress"></span></button>
+            <button type="button" class="btn btn-sm btn-soft" id="btnLocate">📍 <span data-i18n="locateMe"></span></button>
+          </div>
+          <p class="pick-status" id="pickStatus" aria-live="polite"></p>
+          <label class="field">
+            <span data-i18n="fDistrict"></span>
+            <select name="district" id="fDistrict"></select>
+          </label>
+          <div class="row-2">
+            <label class="field grow">
+              <span data-i18n="fStreet"></span>
+              <input name="street" maxlength="80" data-i18n-ph="phStreet">
+            </label>
+            <label class="field house">
+              <span data-i18n="fHouse"></span>
+              <input name="house" maxlength="15" data-i18n-ph="phHouse">
+            </label>
+          </div>
+          <label class="field">
+            <span data-i18n="fContact"></span>
+            <input name="contact" maxlength="60" data-i18n-ph="phContact">
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="reset" class="btn btn-soft" data-i18n="clear"></button>
+          <button type="submit" class="btn btn-primary btn-lg">📤 <span data-i18n="publish"></span></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- МОЇ ОГОЛОШЕННЯ -->
+    <section id="view-mine" class="view" hidden>
+      <div id="mineContent"></div>
+    </section>
+
+    <!-- ПРОФІЛЬ -->
+    <section id="view-profile" class="view" hidden>
+      <div id="profileContent"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>HelpLink · Social Tech</span>
+    <span data-i18n="mapCredit">Карта © учасники OpenStreetMap</span>
+  </footer>
+
+  <nav class="nav nav-bottom" id="navBottom" aria-label="Меню"></nav>
+
+  <!-- Модальне вікно -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" data-close data-i18n-title="close">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

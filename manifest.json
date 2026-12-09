@@ -1,0 +1,24 @@
+{
+  "name": "HelpLink — Допомога поруч",
+  "short_name": "HelpLink",
+  "description": "Платформа локальної взаємодопомоги: оголошення про допомогу на мапі міста",
+  "id": "./",
+  "start_url": "./index.html#feed",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "uk",
+  "dir": "ltr",
+  "background_color": "#f5f4fb",
+  "theme_color": "#5b4bdb",
+  "categories": ["social", "lifestyle", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Створити оголошення", "short_name": "Створити", "url": "./index.html#create", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Мапа допомоги", "short_name": "Мапа", "url": "./index.html#map", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
